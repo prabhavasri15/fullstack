@@ -1,0 +1,223 @@
+{% extends 'inventory/base.html' %}
+{% load static %}
+
+{% block title %}Product Details - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Products</a></li>
+                        <li class="breadcrumb-item active">{{ product.name }}</li>
+                    </ol>
+                </nav>
+                <h1><i class="fas fa-box"></i> {{ product.name }}</h1>
+            </div>
+            <div>
+                <a href="{% url 'edit_product' product.id %}" class="btn btn-secondary">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'stock_adjustment' product.id %}" class="btn btn-warning">
+                    <i class="fas fa-exchange-alt"></i> Adjust Stock
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Product Information -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Product Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Name:</th>
+                                <td>{{ product.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>SKU:</th>
+                                <td><code>{{ product.sku }}</code></td>
+                            </tr>
+                            <tr>
+                                <th>Category:</th>
+                                <td>{{ product.category.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Supplier:</th>
+                                <td>{{ product.supplier.name }}</td>
+                            </tr>
+                            <tr>
+                                <th>Barcode:</th>
+                                <td>{% if product.barcode %}{{ product.barcode }}{% else %}<em>Not set</em>{% endif %}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Unit Price:</th>
+                                <td>${{ product.unit_price }}</td>
+                            </tr>
+                            <tr>
+                                <th>Cost Price:</th>
+                                <td>${{ product.cost_price }}</td>
+                            </tr>
+                            <tr>
+                                <th>Stock Value:</th>
+                                <td>${{ product.stock_value|floatformat:2 }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status:</th>
+                                <td>
+                                    {% if product.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Created:</th>
+                                <td>{{ product.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                {% if product.description %}
+                    <div class="mt-3">
+                        <h6>Description:</h6>
+                        <p>{{ product.description }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Image and Stock Info -->
+    <div class="col-md-4">
+        <!-- Product Image -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h5><i class="fas fa-image"></i> Product Image</h5>
+            </div>
+            <div class="card-body text-center">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                         class="img-fluid rounded" style="max-height: 300px;">
+                {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center rounded" 
+                         style="height: 200px;">
+                        <i class="fas fa-image fa-3x text-muted"></i>
+                    </div>
+                    <p class="text-muted mt-2">No image available</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Stock Information -->
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-warehouse"></i> Stock Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <h2 class="{% if product.is_low_stock %}text-warning{% else %}text-success{% endif %}">
+                        {{ product.quantity_in_stock }}
+                    </h2>
+                    <p class="text-muted">Units in Stock</p>
+                    {% if product.is_low_stock %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Low Stock Alert!
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <table class="table table-sm">
+                    <tr>
+                        <th>Minimum Level:</th>
+                        <td>{{ product.minimum_stock_level }}</td>
+                    </tr>
+                    <tr>
+                        <th>Maximum Level:</th>
+                        <td>{{ product.maximum_stock_level }}</td>
+                    </tr>
+                    <tr>
+                        <th>Stock Value:</th>
+                        <td><strong>${{ product.stock_value|floatformat:2 }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stock Movement History -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Stock Movement History</h5>
+            </div>
+            <div class="card-body">
+                {% if stock_movements %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Before</th>
+                                    <th>After</th>
+                                    <th>Reason</th>
+                                    <th>User</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for movement in stock_movements %}
+                                <tr>
+                                    <td>{{ movement.created_at|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        {% if movement.movement_type == 'IN' %}
+                                            <span class="badge bg-success">{{ movement.get_movement_type_display }}</span>
+                                        {% elif movement.movement_type == 'OUT' %}
+                                            <span class="badge bg-danger">{{ movement.get_movement_type_display }}</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ movement.get_movement_type_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if movement.movement_type == 'IN' %}+{% elif movement.movement_type == 'OUT' %}-{% endif %}{{ movement.quantity }}
+                                    </td>
+                                    <td>{{ movement.previous_quantity }}</td>
+                                    <td>{{ movement.new_quantity }}</td>
+                                    <td>{{ movement.reason }}</td>
+                                    <td>{{ movement.user.username }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">No stock movements recorded</h6>
+                        <p class="text-muted">Stock movements will appear here once you start managing inventory.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
