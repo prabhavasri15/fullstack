@@ -1,0 +1,2 @@
+# fullstack
+Inventory management 
